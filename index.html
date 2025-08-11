@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DMCA Pro — Corporate Takedown Portal</title>
+  <meta name="description" content="Professional DMCA takedown portal — generate notices, track requests, export and manage (client-side demo)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f9ff;--card:#ffffff;--muted:#6b7280;--accent:#0ea5e9;--accent-2:#2563eb;--glass:rgba(15,23,42,0.03);--shadow:0 8px 30px rgba(16,24,40,0.08)
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#f8fbff 0%, #eef6ff 100%);color:#07203a}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent-2),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;box-shadow:var(--shadow)}
+    h1{font-size:18px;margin:0}
+    .tag{color:var(--muted);font-size:13px}
+    nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-weight:600}
+
+    main{margin-top:20px;display:grid;grid-template-columns:1fr 360px;gap:18px}
+    .card{background:var(--card);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
+    input[type=text], input[type=email], textarea, select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(31,41,55,0.06);background:linear-gradient(180deg,rgba(255,255,255,0.9),rgba(250,250,255,0.9));font-size:14px;color:inherit}
+    textarea{min-height:110px;resize:vertical}
+    .row{display:flex;gap:10px;align-items:center}
+    .btn{background:var(--accent-2);color:white;padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(37,99,235,0.12)}
+    .btn.secondary{background:transparent;color:var(--accent-2);border:1px solid rgba(37,99,235,0.08)}
+    .muted{color:var(--muted);font-size:13px}
+    .small{font-size:13px}
+    .pill{background:rgba(37,99,235,0.06);color:var(--accent-2);padding:6px 10px;border-radius:999px;font-weight:600}
+    .list{padding-left:16px}
+    .status{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700}
+    .status.open{background:#eef2ff;color:#3730a3}
+    .status.closed{background:#ecfdf5;color:#065f46}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+
+    /* responsive */
+    @media(max-width:980px){main{grid-template-columns:1fr}} 
+
+    /* subtle animations */
+    .fade-up{transform:translateY(6px);opacity:0;animation:up 0.5s forwards}
+    @keyframes up{to{transform:none;opacity:1}}
+
+    pre.template{background:linear-gradient(180deg,rgba(14,165,233,0.04),rgba(37,99,235,0.02));padding:12px;border-radius:8px;color:#0b2540;overflow:auto}
+    .requests-list{max-height:320px;overflow:auto}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">DP</div>
+        <div>
+          <h1>DMCA Pro</h1>
+          <div class="tag">Corporate takedown portal — generate, track & export notices</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#submit">Submit</a>
+        <a href="#templates">Templates</a>
+        <a href="#track">Track</a>
+        <a href="#admin">Admin</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="card fade-up" id="submit">
+        <h2 style="margin-top:0">Submit a Takedown Request</h2>
+        <p class="muted">Professional DMCA notice generator. This demo stores requests locally — to deploy live you'll add a secure backend and email gateway.</p>
+
+        <form id="dmcaForm" onsubmit="return handleSubmit(event)" style="margin-top:12px;display:grid;gap:10px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label>Your full name</label>
+              <input id="ownerName" required type="text" placeholder="Jane Doe" />
+            </div>
+            <div>
+              <label>Contact email</label>
+              <input id="ownerEmail" required type="email" placeholder="name@example.com" />
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div>
+              <label>Organization (optional)</label>
+              <input id="ownerOrg" type="text" placeholder="Studio / Publisher" />
+            </div>
+            <div>
+              <label>Phone (optional)</label>
+              <input id="ownerPhone" type="text" placeholder="+1 555 5555" />
+            </div>
+          </div>
+
+          <label for="workDesc">Description of copyrighted work</label>
+          <textarea id="workDesc" required placeholder="Title, year, registration numbers, description"></textarea>
+
+          <label for="infringingUrl">Infringing URL(s) — one per line</label>
+          <textarea id="infringingUrl" required placeholder="https://example.com/infringement-page"></textarea>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" type="submit">Generate & Save</button>
+            <button class="btn secondary" type="button" onclick="exportSelectedAsTXT()">Download Notice (.txt)</button>
+            <div style="flex:1" class="muted small">After generating, copy or download the notice and send to the provider's DMCA agent.</div>
+          </div>
+
+          <label class="small muted">Generated DMCA notice</label>
+          <textarea id="generatedNotice" readonly placeholder="Generated notice appears here"></textarea>
+        </form>
+      </section>
+
+      <aside>
+        <div class="card fade-up">
+          <div style="display:flex;justify-content:space-between;align-items:center"><strong>Quick actions</strong><span class="muted small">Local demo</span></div>
+          <div style="height:10px"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn secondary" onclick="seedSample()">Seed sample</button>
+            <button class="btn" onclick="clearAll()" style="background:#ef4444">Clear all</button>
+          </div>
+
+          <div style="height:12px"></div>
+          <div class="muted small">Saved requests</div>
+          <div class="requests-list" id="requestsList" style="margin-top:8px"></div>
+
+          <hr style="border:none;height:12px;opacity:0" />
+          <h4 style="margin:8px 0 6px 0">Track a Request</h4>
+          <div class="muted small">Enter Request ID</div>
+          <div style="height:8px"></div>
+          <div style="display:flex;gap:8px">
+            <input id="trackId" placeholder="Request ID" />
+            <button class="btn" onclick="trackById()">Lookup</button>
+          </div>
+          <div id="trackResult" style="margin-top:8px"></div>
+
+          <hr style="border:none;height:12px;opacity:0" />
+          <h4 style="margin:8px 0 6px 0">Admin (demo)</h4>
+          <div class="muted small">Default password: <span class="pill">admin123</span></div>
+          <div style="height:8px"></div>
+          <input id="adminPass" type="password" placeholder="password" />
+          <div style="height:8px"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" onclick="adminLogin()">Login</button>
+            <button class="btn secondary" onclick="adminLogout()">Logout</button>
+          </div>
+          <div id="adminPanel" style="margin-top:12px;display:none"></div>
+        </div>
+      </aside>
+    </main>
+
+    <section class="card" id="templates" style="margin-top:18px">
+      <h2 style="margin-top:0">Templates & Guidance</h2>
+      <p class="muted">Use these templates and tips as a starting point. This demo does not send notices — to operate in production add server-side emailing and secure storage.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 260px;gap:12px;margin-top:12px">
+        <div>
+          <h3>Standard DMCA template</h3>
+          <pre class="template" id="stdTemplate">[Your Name]
+[Your Address]
+[Your Email]
+[Date]
+
+To: Designated Copyright Agent
+[Service Provider]
+
+I am writing to notify you of copyright infringement. I have a good faith belief that the material located at the following URL(s) infringes my copyright:
+[LIST INFRINGING URLs]
+
+I am the copyright owner of the work(s) described below: [Description of copyrighted work]
+
+I swear, under penalty of perjury, that the information in this notice is accurate and that I am the copyright owner or am authorized to act on behalf of the owner.
+
+Sincerely,
+[Your Name]</pre>
+        </div>
+        <div>
+          <h4>Helpful tips</h4>
+          <ul class="list muted small">
+            <li>Collect evidence: screenshots, metadata, file hashes.</li>
+            <li>Find provider's DMCA agent on their website.</li>
+            <li>Use exact URLs — errors slow processing.</li>
+            <li>Keep records of correspondence and responses.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="track" style="margin-top:18px">
+      <h2 style="margin-top:0">Takedown Requests (local storage)</h2>
+      <div class="muted small">This demo saves requests in your browser's localStorage. For production, back them with a database and add logging.</div>
+      <div style="height:10px"></div>
+      <div id="allRequests"></div>
+    </section>
+
+    <section class="card" id="admin" style="margin-top:18px">
+      <h2 style="margin-top:0">Admin / Provider (demo)</h2>
+      <p class="muted small">After admin login you can mark items processed. To deploy for real: add auth, email gateway, and provider APIs.</p>
+    </section>
+
+    <footer>
+      <div class="muted small">Need a production build (Node/Express + SMTP + DB + auth)? I can convert this into a secure server-side app and deploy it for you. Tell me which features you want live and what hosting you'll use.</div>
+    </footer>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dmca_pro_requests_v2';
+
+    function uid(){return 'DP-'+Math.random().toString(36).slice(2,9).toUpperCase()}
+
+    function readRequests(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]')}catch(e){return []}}
+    function saveRequests(arr){localStorage.setItem(STORAGE_KEY,JSON.stringify(arr))}
+
+    function renderRequestsList(){
+      const list = readRequests();
+      const container = document.getElementById('requestsList');
+      const all = document.getElementById('allRequests');
+      container.innerHTML = '';
+      all.innerHTML = '';
+      if(list.length===0){container.innerHTML = '<div class=\"muted small\">No requests yet</div>'; all.innerHTML = '<div class=\"muted small\">No requests yet</div>'; return}
+
+      list.slice().reverse().forEach(r=>{
+        const el = document.createElement('div');
+        el.style.padding='10px';el.style.borderRadius='8px';el.style.marginTop='8px';el.style.background='linear-gradient(180deg,rgba(14,165,233,0.02),rgba(255,255,255,0))';
+        el.innerHTML = `<div style=\"display:flex;justify-content:space-between;align-items:center\"><div style=\"font-weight:700\">${r.ownerName} <span class=\"muted small\">· ${new Date(r.created).toLocaleString()}</span></div><div style=\"text-align:right\"><div class=\"pill\">${r.id}</div><div style=\"height:6px\"></div><div class=\"status ${r.status==='Open'?'open':'closed'}\">${r.status}</div></div></div>`
+        container.appendChild(el);
+
+        const row = document.createElement('div'); row.className='card'; row.style.marginTop='12px';
+        row.innerHTML = `<div style=\"display:flex;justify-content:space-between\"><div><strong>${r.id}</strong> — ${r.ownerName}</div><div class=\"status ${r.status==='Open'?'open':'closed'}\">${r.status}</div></div><div style=\"margin-top:8px\" class=\"muted small\">${r.infringingUrls.join('\\n')}</div>`
+        all.appendChild(row);
+      })
+    }
+
+    function handleSubmit(e){
+      e.preventDefault();
+      const ownerName = document.getElementById('ownerName').value.trim();
+      const ownerEmail = document.getElementById('ownerEmail').value.trim();
+      const ownerOrg = document.getElementById('ownerOrg').value.trim();
+      const ownerPhone = document.getElementById('ownerPhone').value.trim();
+      const workDesc = document.getElementById('workDesc').value.trim();
+      const infringingUrl = document.getElementById('infringingUrl').value.trim();
+      if(!ownerName||!ownerEmail||!workDesc||!infringingUrl){alert('Please fill required fields');return}
+      const req = {id:uid(), ownerName, ownerEmail, ownerOrg, ownerPhone, workDesc, infringingUrls:infringingUrl.split('\\n').map(s=>s.trim()).filter(Boolean), evidence:'', status:'Open', created:Date.now()}
+      const arr = readRequests(); arr.push(req); saveRequests(arr); renderRequestsList();
+      const notice = buildNotice(req);
+      document.getElementById('generatedNotice').value = notice;
+      alert('Request saved locally. Request ID: '+req.id);
+      return false;
+    }
+
+    function buildNotice(req){
+      const urls = req.infringingUrls.map(u=>'- '+u).join('\\n');
+      const date = new Date(req.created).toLocaleDateString();
+      return `${req.ownerName}${req.ownerOrg?('\\n'+req.ownerOrg):''}\\n${req.ownerEmail}${req.ownerPhone?('\\n'+req.ownerPhone):''}\\n\\nDate: ${date}\\n\\nTo: Designated Copyright Agent\\n[Service Provider]\\n\\nI am writing to notify you of copyright infringement. I have a good faith belief that the material located at the following URL(s) infringes my copyright:\\n${urls}\\n\\nDescription of copyrighted work:\\n${req.workDesc}\\n\\nI swear, under penalty of perjury, that the information in this notice is accurate and that I am the copyright owner or authorized to act on behalf of the owner.\\n\\nSincerely,\\n${req.ownerName}\\nRequest ID: ${req.id}`
+    }
+
+    function exportSelectedAsTXT(){
+      const text = document.getElementById('generatedNotice').value || '';
+      if(!text){alert('No generated notice — submit first.');return}
+      const blob = new Blob([text], {type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dmca_notice_'+Date.now()+'.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    function seedSample(){
+      const sample = {id:uid(), ownerName:'Acme Media', ownerEmail:'legal@acme.example', ownerOrg:'Acme Media', ownerPhone:'', workDesc:'Video \"Launch Day\" (2023), original footage.', infringingUrls:['https://pirate.example.com/watch/12345','https://mirror.example.com/launch-day.mp4'], status:'Open', created:Date.now()};
+      const arr = readRequests(); arr.push(sample); saveRequests(arr); renderRequestsList();
+    }
+
+    function clearAll(){if(!confirm('Clear all saved requests?'))return; localStorage.removeItem(STORAGE_KEY); renderRequestsList();}
+
+    function trackById(){
+      const id = document.getElementById('trackId').value.trim(); if(!id){alert('Enter Request ID');return}
+      const found = readRequests().find(r=>r.id===id);
+      const out = document.getElementById('trackResult'); out.innerHTML='';
+      if(!found){out.innerHTML = '<div class=\"muted small\">Request not found (local demo).</div>';return}
+      out.innerHTML = `<div class=\"card\"><div style=\"display:flex;justify-content:space-between\"><div><strong>${found.ownerName}</strong><div class=\"muted small\">${found.ownerEmail}</div></div><div><div class=\"pill\">${found.id}</div><div style=\"height:6px\"></div><div class=\"status ${found.status==='Open'?'open':'closed'}\">${found.status}</div></div></div><div style=\"margin-top:8px\" class=\"muted small\">${found.infringingUrls.join('\\n')}</div></div>`;
+    }
+
+    // Admin demo
+    function adminLogin(){const pass=document.getElementById('adminPass').value; if(pass==='admin123'){localStorage.setItem('dmca_admin','true');showAdminPanel();}else alert('Wrong password (demo)')}
+    function adminLogout(){localStorage.removeItem('dmca_admin');showAdminPanel()}
+    function showAdminPanel(){const ok=localStorage.getItem('dmca_admin')==='true';document.getElementById('adminPanel').style.display = ok?'block':'none'; if(ok) renderAdminRequests()}
+    function renderAdminRequests(){const c=document.getElementById('adminPanel'); c.innerHTML=''; const arr=readRequests(); if(arr.length===0){c.innerHTML='<div class=\"muted small\">No requests</div>';return} arr.slice().reverse().forEach(r=>{const el=document.createElement('div'); el.style.padding='10px'; el.style.borderRadius='8px'; el.style.marginTop='8px'; el.style.background='rgba(2,6,23,0.02)'; el.innerHTML = `<div style=\"display:flex;justify-content:space-between\"><div><strong>${r.ownerName}</strong><div class=\"muted small\">${r.ownerEmail}</div></div><div><div class=\"pill\">${r.id}</div></div></div><div style=\"margin-top:8px\" class=\"muted small\">${r.infringingUrls.join('\\n')}</div>`; const btn=document.createElement('button'); btn.textContent=r.status==='Open'?'Mark Processed':'Reopen'; btn.className='btn'; btn.style.marginTop='8px'; btn.onclick=()=>{toggleStatus(r.id)}; el.appendChild(btn); c.appendChild(el)})}
+    function toggleStatus(id){const arr=readRequests(); const idx=arr.findIndex(x=>x.id===id); if(idx===-1) return; arr[idx].status = arr[idx].status==='Open'?'Closed':'Open'; saveRequests(arr); renderRequestsList(); renderAdminRequests();}
+
+    document.addEventListener('DOMContentLoaded', ()=>{renderRequestsList(); showAdminPanel();})
+  </script>
+</body>
+</html>
